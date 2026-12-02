@@ -37,5 +37,22 @@ export function getWebflowPage(route: string) {
 /** Under a GitHub Pages preview (astro.config.mjs PAGES_BASE) root paths need the base; the post-build
  *  step already prefixes hand-written root paths in the HTML, so nothing to do here. */
 export function prepare(html: string, site: SiteInfo): string {
-  return withTrackingPhone(html, site);
+  return youtubeLightboxes(withTrackingPhone(html, site));
+}
+
+// A Webflow lightbox holding one YouTube video (About Us "play" button) gets data-youtube, so it opens in the
+// same YouTube lightbox as the homepage video (WebflowInteractions.astro); WebflowIx2's image lightbox skips it.
+function youtubeLightboxes(html: string): string {
+  return html.replace(
+    /<a(\s[^>]*class="[^"]*\bw-lightbox\b[^"]*"[^>]*)>([\s\S]*?<script type="application\/json" class="w-json">([\s\S]*?)<\/script>)/g,
+    (m, attrs: string, inner: string, json: string) => {
+      try {
+        const items = JSON.parse(json).items || [];
+        const id = items.length === 1 && items[0].type === "video" ? String(items[0].url || "").match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] : undefined;
+        return id ? `<a${attrs} data-youtube="${id}" aria-label="Play video">${inner}` : m;
+      } catch {
+        return m;
+      }
+    },
+  );
 }

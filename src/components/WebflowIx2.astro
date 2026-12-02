@@ -95,7 +95,7 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
     if (!Object.keys(target).length) return [];
     if (target.useEventTarget === true) return trigger ? [trigger] : [];
     if (target.appliesTo === "BODY") return [document.body];
-    if (target.useEventTarget === "CHILDREN" && trigger) return target.selector ? [...trigger.querySelectorAll(target.selector)] : target.id ? byWid(target.id).filter((e) => trigger.contains(e)) : [];
+    if (target.useEventTarget === "CHILDREN" && trigger) return target.selector ? [...(trigger.matches(target.selector) ? [trigger] : []), ...trigger.querySelectorAll(target.selector)] : target.id ? byWid(target.id).filter((e) => trigger.contains(e)) : [];
     if (target.useEventTarget === "SIBLINGS" && trigger) {
       const sibs = [...(trigger.parentElement?.children ?? [])].filter((e) => e !== trigger);
       return target.selector ? sibs.filter((e) => e.matches(target.selector)) : sibs;
@@ -109,19 +109,41 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
     return trigger ? [trigger] : [];
   }
 
+  // Like webflow.js autoStopEventId: playing an event on an element stops the running instance of its paired
+  // event there (hover in <-> out) and its own previous run, including groups/delayed items not started yet.
+  // Without it a hover-out could be overridden by the hover-in's delayed items (RM paw decorations stayed lit).
+  type Alive = () => boolean;
+  const always: Alive = () => true;
+  let curAlive: Alive = always; // set synchronously around runItem() so tween() can pick it up
+  const gens = new WeakMap<Element, Map<string, number>>();
+  const bumpGen = (el: Element, id: string | undefined) => {
+    if (!id) return 0;
+    const m = gens.get(el) ?? new Map<string, number>();
+    gens.set(el, m);
+    const g = (m.get(id) ?? 0) + 1;
+    m.set(id, g);
+    return g;
+  };
+  const genOf = (el: Element, id: string) => gens.get(el)?.get(id) ?? 0;
+
   // ---------- tweening ----------
   const running = new WeakMap<Element, Map<string, number>>();
   function tween(el: HTMLElement, kind: string, from: number[], to: number[], dur: number, ease: (t: number) => number, apply: (v: number[]) => void) {
+    const alive = curAlive;
     const runs = running.get(el) ?? new Map();
     running.set(el, runs);
     const token = Math.random();
     runs.set(kind, token);
     if (dur <= 0 || reduce) { apply(to); return Promise.resolve(); }
     return new Promise<void>((res) => {
-      const t0 = performance.now();
+      // like webflow.js, the clock starts at the first frame actually drawn — not when the tween is
+      // scheduled — so a busy main thread (scroll, image decode) can't eat the start of the animation
+      // and make it appear already finished
+      let t0 = -1;
       const step = (now: number) => {
-        if (runs.get(kind) !== token) return res();
-        const k = Math.min(1, (now - t0) / dur);
+        if (runs.get(kind) !== token || !alive()) return res();
+        if (t0 < 0) t0 = now;
+        const k = Math.max(0, Math.min(1, (now - t0) / dur));
         const e = ease(k);
         apply(from.map((f, i) => f + (to[i] - f) * e));
         if (k < 1) requestAnimationFrame(step); else res();
@@ -143,12 +165,17 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
   }
   const val = (v: any, cur: number) => (v === undefined || v === null ? cur : +v);
 
-  function runItem(it: Cfg, trigger: Element | null): Promise<void> {
+  function runItem(it: Cfg, trigger: Element | null, alive: Alive = always): Promise<void> {
     const c = it.config;
     const els = resolve(c.target, trigger) as HTMLElement[];
     const dur = c.duration ?? 0;
     const ease = easeFn(c.easing);
-    const go = () => Promise.all(els.map((el) => {
+    const go = () => {
+      if (!alive()) return Promise.resolve();
+      curAlive = alive;
+      try { return goAll(); } finally { curAlive = always; }
+    };
+    const goAll = () => Promise.all(els.map((el) => {
       const s = st(el);
       switch (it.actionTypeId) {
         case "TRANSFORM_MOVE": {
@@ -198,7 +225,7 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
     return c.delay ? new Promise((r) => setTimeout(() => go().then(r), reduce ? 0 : c.delay)) : go();
   }
 
-  async function playList(listId: string, trigger: Element | null, initialOnly = false) {
+  async function playList(listId: string, trigger: Element | null, initialOnly = false, alive: Alive = always) {
     const list = IX.actionLists[listId];
     if (!list?.actionItemGroups) return;
     const groups = list.actionItemGroups as Cfg[];
@@ -206,11 +233,22 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
       if (list.useFirstGroupAsInitialState) await Promise.all(groups[0].actionItems.map((it: Cfg) => runItem({ ...it, config: { ...it.config, duration: 0, delay: 0 } }, trigger)));
       return;
     }
-    for (const g of groups) await Promise.all(g.actionItems.map((it: Cfg) => runItem(it, trigger)));
+    // Like webflow.js (`0===u&&_&&u++`): a list whose first group is its initial state starts playing at group 1.
+    for (const g of list.useFirstGroupAsInitialState ? groups.slice(1) : groups) {
+      if (!alive()) return;
+      await Promise.all(g.actionItems.map((it: Cfg) => runItem(it, trigger, alive)));
+    }
   }
 
   // ---------- events ----------
   const inMq = (ev: Cfg) => !ev.mediaQueries || ev.mediaQueries.includes(bp());
+  function startEvent(ev: Cfg, el: Element | null) {
+    const key = el ?? document.body;
+    bumpGen(key, ev.action?.config?.autoStopEventId);
+    const g = bumpGen(key, ev.id);
+    return playList(ev.action.config.actionListId, el, false, () => genOf(key, ev.id) === g);
+  }
+
   function triggers(ev: Cfg): Element[] {
     const t = ev.target;
     if (t.appliesTo === "PAGE") return t.id === pageId ? [document.body] : [];
@@ -224,17 +262,19 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
   const scrollDir: Cfg[] = [];
   const pageScroll: Cfg[] = []; // continuous actions keyed to page scroll progress (0–100%)
   const inView: { ev: Cfg; els: Element[] }[] = []; // continuous actions keyed to an element's pass through the viewport
+  type Watch = { el: Element; into: boolean; off: number; loop: boolean; inside: boolean; seen: boolean; play: () => void };
+  const viewWatch: Watch[] = []; // SCROLL_INTO_VIEW / SCROLL_OUT_OF_VIEW triggers
 
   for (const ev of events) {
     const listId = ev.action?.config?.actionListId;
     if (!listId) continue;
     const delay = (ev.config?.delay as number) || 0;
-    const play = (el: Element | null) => (delay && !reduce ? setTimeout(() => playList(listId, el), delay) : playList(listId, el));
+    const play = (el: Element | null) => (delay && !reduce ? setTimeout(() => startEvent(ev, el), delay) : startEvent(ev, el));
     const els = triggers(ev);
     if (!els.length) continue;
     // Like webflow.js: an action list flagged useFirstGroupAsInitialState puts its first group in place at
     // page load (e.g. FAQ answers hidden, hover overlays reset) — not only for scroll reveals.
-    if (["MOUSE_CLICK", "MOUSE_SECOND_CLICK", "MOUSE_OVER", "PAGE_SCROLL_DOWN", "PAGE_SCROLL_UP", "DROPDOWN_OPEN"].includes(ev.eventTypeId) && inMq(ev) && IX.actionLists[listId]?.useFirstGroupAsInitialState) {
+    if (!["SCROLL_INTO_VIEW", "SCROLL_OUT_OF_VIEW"].includes(ev.eventTypeId) && inMq(ev) && IX.actionLists[listId]?.useFirstGroupAsInitialState) {
       for (const el of els) playList(listId, el === document.body ? null : el, true);
     }
     switch (ev.eventTypeId) {
@@ -258,17 +298,10 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
         const off = ev.config?.scrollOffsetValue ?? 0;
         for (const el of els) {
           if (into) playList(listId, el, true); // initial state before it scrolls in
-          let done = false;
-          const io = new IntersectionObserver((entries) => {
-            for (const e of entries) {
-              if (into ? e.isIntersecting : !e.isIntersecting && done) {
-                play(el);
-                if (!ev.config?.loop) { io.disconnect(); }
-              }
-              if (e.isIntersecting) done = true;
-            }
-          }, { rootMargin: `0px 0px -${off}% 0px` });
-          io.observe(el);
+          // Like webflow.js: in view = the element's box against the viewport (minus the offset). Not an
+          // IntersectionObserver — it counts ancestor clipping, so a text-reveal title moved 130% down inside its
+          // overflow:hidden wrapper (blog cards) is never "visible" and never plays.
+          viewWatch.push({ el, into, off, loop: !!ev.config?.loop, inside: false, seen: false, play: () => play(el) });
         }
         break;
       }
@@ -299,6 +332,27 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
         break;
     }
   }
+  if (viewWatch.length) {
+    let live = viewWatch;
+    const check = () => {
+      const vh = innerHeight;
+      live = live.filter((w) => {
+        const r = w.el.getBoundingClientRect();
+        const inside = (r.width > 0 || r.height > 0) && r.top < vh * (1 - w.off / 100) && r.bottom > 0;
+        const was = w.inside;
+        w.inside = inside;
+        if (inside) w.seen = true;
+        const fire = w.into ? inside && !was : !inside && was && w.seen;
+        if (fire) { w.play(); if (!w.loop) return false; }
+        return true;
+      });
+    };
+    // checked straight from the scroll event (no rAF: it doesn't run in background tabs/iframes)
+    check();
+    addEventListener("scroll", check, { passive: true });
+    addEventListener("resize", check);
+    addEventListener("load", check);
+  }
   for (const [el, evs] of clickPairs) {
     const first = evs.filter((e) => e.eventTypeId === "MOUSE_CLICK");
     const second = evs.filter((e) => e.eventTypeId === "MOUSE_SECOND_CLICK");
@@ -310,8 +364,7 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
       n++;
       for (const ev of set) if (inMq(ev)) {
         const d = ev.config?.delay || 0;
-        const id = ev.action.config.actionListId;
-        d ? setTimeout(() => playList(id, el), d) : playList(id, el);
+        d ? setTimeout(() => startEvent(ev, el), d) : startEvent(ev, el);
       }
     });
   }
@@ -324,7 +377,7 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
       last = now;
       if (d === dir) return;
       dir = d;
-      for (const ev of scrollDir) if (ev.eventTypeId === d && inMq(ev)) playList(ev.action.config.actionListId, null);
+      for (const ev of scrollDir) if (ev.eventTypeId === d && inMq(ev)) startEvent(ev, null);
     }, { passive: true });
   }
 
@@ -399,7 +452,7 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
     toggle.setAttribute("aria-expanded", "false");
     const open = () => {
       // close siblings (other dropdowns at the same level)
-      dd.parentElement?.querySelectorAll(":scope > .w-dropdown.w--open").forEach((o) => o !== dd && closeDropdown(o));
+      MAIN.querySelectorAll(".w-dropdown.w--open").forEach((o) => o !== dd && !o.contains(dd) && closeDropdown(o));
       const inOverlay = !!dd.closest("[data-nav-menu-open]");
       toggle.classList.add("w--open");
       list.classList.add("w--open");
@@ -434,8 +487,12 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
     let rels: (number | null)[] = slides.map(() => null);
     const dots: HTMLElement[] = [];
 
+    // distance between two neighbouring slides in the strip (slide width + its margin). webflow.js moves by the
+    // slides' real offsets, so a slide with a margin (Google reviews cards) advances by width + margin, and
+    // the next card peeks into the mask exactly as on live
+    const pitch = () => (slides[1].offsetLeft - slides[0].offsetLeft) || slides[0].offsetWidth || mask.offsetWidth;
     const layout = () => {
-      const w = slides[0].offsetWidth || mask.offsetWidth;
+      const w = pitch();
       // the mask can still be 0 wide when this runs (layout not settled): count 1 per page until it is
       const pp = w > 0 && mask.offsetWidth > 0 ? Math.max(1, Math.round(mask.offsetWidth / w)) : 1;
       if (pp === perPage && dots.length) return false;
@@ -464,10 +521,11 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
 
     // rel = a slide's page position relative to the current page (0 = in view, 1 = next page to the right…)
     const place = (s: HTMLElement, k: number, rel: number, anim: boolean) => {
-      const w = slides[0].offsetWidth;
-      const target = rel * mask.offsetWidth + (k % perPage) * w; // left edge inside the mask
+      const w = pitch();
+      // left edge inside the mask (a page = perPage slide pitches, like webflow.js)
+      const target = rel * perPage * w + (k % perPage) * w;
       s.style.transition = anim && !reduce ? `transform ${dur}ms ${easing}` : "none";
-      s.style.transform = `translateX(${target - k * w}px)`;
+      s.style.transform = `translateX(${target - (s.offsetLeft - slides[0].offsetLeft)}px)`;
     };
     const show = (p: number, dir: number, animate = true) => {
       slides.forEach((s, k) => {
@@ -568,18 +626,29 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
   });
 
   // Lightbox (Webflow's markup + classes, so the ported lightbox CSS applies)
-  const lbLinks = [...MAIN.querySelectorAll<HTMLAnchorElement>(".w-lightbox")];
+  // (YouTube lightboxes carry data-youtube and are opened by WebflowInteractions.astro)
+  const lbLinks = [...MAIN.querySelectorAll<HTMLAnchorElement>(".w-lightbox:not([data-youtube])")];
   type LbItem = { url: string; caption?: string };
   const lbData = (a: Element) => {
     try { return JSON.parse(a.querySelector("script.w-json")?.textContent || "{}"); } catch { return {}; }
+  };
+  // A link whose Webflow lightbox media was never set (empty items) falls back to its own thumbnail, so a
+  // click always opens the picture that was clicked (live webflow.js opens the group's first one instead).
+  const lbItems = (l: Element): LbItem[] => {
+    const its = (lbData(l).items || []) as LbItem[];
+    if (its.length) return its;
+    const src = l.querySelector("img")?.getAttribute("src");
+    return src ? [{ url: src }] : [];
   };
   lbLinks.forEach((a) => {
     a.addEventListener("click", (e) => {
       e.preventDefault();
       const d = lbData(a);
       const group = d.group ? lbLinks.filter((l) => lbData(l).group === d.group) : [a];
-      const items: LbItem[] = group.flatMap((l) => (lbData(l).items || []) as LbItem[]);
-      openLightbox(items, Math.max(0, group.indexOf(a)));
+      const items: LbItem[] = group.flatMap(lbItems);
+      // start at the clicked link's first ITEM (links can hold 0 or several items), not at its link index
+      const start = group.slice(0, group.indexOf(a)).reduce((n, l) => n + lbItems(l).length, 0);
+      openLightbox(items, Math.min(start, items.length - 1));
     });
   });
   function openLightbox(items: LbItem[], start: number) {
@@ -602,9 +671,23 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
       t.addEventListener("click", () => show(k));
       strip.appendChild(t);
     });
+    const view = bd.querySelector<HTMLElement>(".w-lightbox-view")!;
+    // like webflow.js: a group gets .w-lightbox-group (smaller view, room for the strip) and a click on
+    // the picture goes to the next one
+    if (items.length > 1) {
+      bd.querySelector(".w-lightbox-content")!.classList.add("w-lightbox-group");
+      bd.querySelector(".w-lightbox-figure")!.addEventListener("click", (e) => { e.stopPropagation(); show(i + 1); });
+    }
+    // the ported Webflow CSS starts .w-lightbox-view at opacity 0; webflow.js fades it in once the
+    // image has loaded — without this the big picture never shows
+    const reveal = () => { view.style.transition = reduce ? "none" : "opacity 300ms"; view.style.opacity = "1"; };
+    img.addEventListener("load", reveal);
     const show = (k: number) => {
       i = (k + items.length) % items.length;
+      view.style.transition = "none";
+      view.style.opacity = "0";
       img.src = items[i].url;
+      if (img.complete && img.naturalWidth) requestAnimationFrame(reveal);
       [...strip.children].forEach((c, n) => c.classList.toggle("w-lightbox-active", n === i));
       left.classList.toggle("w-lightbox-inactive", items.length < 2);
       right.classList.toggle("w-lightbox-inactive", items.length < 2);
@@ -627,6 +710,31 @@ const data = JSON.stringify({ events: ix2.events, actionLists: ix2.actionLists }
     show(i);
     bd.style.transition = reduce ? "none" : "opacity 300ms";
     requestAnimationFrame(() => { bd.style.opacity = "1"; bd.focus(); });
+  }
+
+  // Gravity Forms iframe auto-height (agency resizer from Pacific Grove's GravityFormEmbed.astro). The
+  // live site's gfembed.min.js now 404s, so embeds stayed at their fixed height. The embedded GF page
+  // answers {message:"size"} with its body height; ask every 500ms while the iframe is visible (the
+  // How'd We Do? popup form measures 0 until opened) and match replies by source window.
+  const gfFrames = () => [...document.querySelectorAll<HTMLIFrameElement>("iframe.gfiframe")];
+  if (gfFrames().length) {
+    gfFrames().forEach((f) => { if (f.src.startsWith("http:")) f.src = f.src.replace(/^http:/, "https:"); });
+    addEventListener("message", (e) => {
+      if (e.data?.message !== "size") return;
+      const frame = gfFrames().find((f) => f.contentWindow === e.source);
+      const h = parseInt(e.data.height, 10);
+      if (frame && h > 50) { frame.height = String(h); frame.setAttribute("scrolling", "no"); }
+    });
+    // reCAPTCHA can't draw inside a form that loaded while hidden (the How'd We Do? popup form loads
+    // with the page at 0 size): reload such a frame once, the first time it becomes visible
+    const hiddenAtLoad = new Set(gfFrames().filter((f) => !f.offsetParent));
+    setInterval(() => {
+      gfFrames().forEach((f, i) => {
+        if (!f.offsetParent) return;
+        if (hiddenAtLoad.delete(f)) { f.src = f.src; return; }
+        f.contentWindow?.postMessage({ message: "size", index: i }, "*");
+      });
+    }, 500);
   }
 
   // Webflow forms: Webflow's form handling doesn't come along. Until each form is wired to its

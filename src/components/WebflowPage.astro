@@ -9,10 +9,13 @@ interface Props { route: string }
 const { route } = Astro.props;
 const { meta, html } = getWebflowPage(route);
 const site = await getSiteInfo();
+// Live CMS items with an empty SEO title (new team members) -> "<H1> | LUCCA Veterinary Data Security", like the blog posts.
+const h1 = html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]?.trim();
+const title = meta.title || (h1 ? `${h1} | LUCCA Veterinary Data Security` : meta.title);
 ---
 
 <BaseLayout
-  title={meta.title}
+  title={title}
   titleTemplate="full"
   description={meta.description}
   wfPageId={meta.pageId}

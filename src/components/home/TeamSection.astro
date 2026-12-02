@@ -1,6 +1,6 @@
 ---
 // Homepage "Our Team" section. Default = the live page's section (3 members, Webflow CMS-list
-// markup). `expanded` = idea 4 of the trust-signal variants: all five team members, plus each
+// markup). `expanded` = idea 4 of the trust-signal variants: all team members, plus each
 // person's part in a support case, years in vet IT and a personal detail. Personal details are
 // from the live team-detail pages (www.lucca.vet/our-team/*); "[X] years" is a placeholder.
 import { Image } from "astro:assets";
@@ -9,7 +9,6 @@ import clintLatham from "../../assets/team/clint-latham.png";
 import loganKrollGunter from "../../assets/team/logan-kroll-gunter.png";
 import mattKane from "../../assets/team/matt-kane.jpg";
 import tannerDavis from "../../assets/team/tanner-davis.png";
-import keelanBell from "../../assets/team/keelan-bell.png";
 
 export interface Props {
   /** Idea 4: five members with support-case role, years and a personal detail. */
@@ -49,14 +48,6 @@ const allMembers = [
     photo: tannerDavis,
     inACase: "Your network, firewall and internet connection.",
     personal: "Shares his home with a dog and a cat.",
-  },
-  {
-    name: "Keelan Bell",
-    role: "Veterinary Technology Specialist",
-    href: "/our-team/keelan-bell",
-    photo: keelanBell,
-    inACase: "Hands-on help with clinic computers, software and devices.",
-    personal: "Born in South Africa; grew up traveling the world in an old Land Rover.",
   },
 ];
 // The live homepage shows three (Webflow CMS list limit).

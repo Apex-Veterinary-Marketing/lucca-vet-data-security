@@ -130,6 +130,10 @@
     document.addEventListener("click", (e) => {
       if (overlay && !menu.contains(e.target as Node)) close();
     });
+    // like webflow.js: tapping a link in the open menu closes it (same-page #anchors would leave it open)
+    menu.addEventListener("click", (e) => {
+      if (overlay && (e.target as Element).closest("a[href]")) close();
+    });
     document.addEventListener("keydown", (e) => e.key === "Escape" && close());
     desktop.addEventListener("change", (e) => e.matches && close());
   }
@@ -276,6 +280,11 @@
       document.addEventListener("keydown", onKey);
       document.body.appendChild(backdrop);
       document.documentElement.classList.add("w-lightbox-noscroll");
+      // Webflow's lightbox CSS starts the backdrop at opacity 0 and webflow.js fades it in (300ms) — without this
+      // the video plays behind an invisible overlay
+      backdrop.style.transition = reduceMotion ? "none" : "opacity 300ms";
+      void backdrop.offsetWidth;
+      backdrop.style.opacity = "1";
       backdrop.querySelector<HTMLButtonElement>(".w-lightbox-close")!.focus();
     });
   });

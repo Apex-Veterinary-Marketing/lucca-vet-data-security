@@ -140,7 +140,6 @@
   "ogDescription": "Protect your veterinary practice with these 5 essential steps from LUCCA Veterinary Data Security. Learn how to safeguard your data, prevent cyber threats, and ensure compliance with expert IT solutions tailored for veterinary clinics.",
   "ogImage": "/images/wf/67d2e55f447efff6d52577b6_Lucca-Veterinary-Data-Security---OG.png",
   "pageId": "67db16e9fcd00174e60a3ad1",
-  "bodyScript": "document.addEventListener(\"DOMContentLoaded\", function() {\n    var form = document.getElementById('protectingyourpracticeform'); // Select your form by ID\n\n    form.addEventListener('submit', function(event) {\n        event.preventDefault(); // Prevent default form submission\n\n        // Open the Google Drive link in a new tab\n        window.open(\"https://drive.google.com/uc?export=download&id=1F9Qc2vkPs_eKSb8mjRjG4A3h8zEKTFhr\", '_blank');\n\n        // Optionally, you can submit the form if needed or show the success message\n        // form.submit(); // Uncomment this line if you want to submit the form after redirect\n    });\n});",
   "file": "ebook__5-steps-to-protect-your-practice.html"
  },
  "/ebook/8-ways-to-maintain-digital-privacy": {
@@ -150,7 +149,6 @@
   "ogDescription": "Discover 8 essential ways to maintain a secure and efficient digital veterinary practice with LUCCA Veterinary Data Security. Learn how to protect patient data, enhance cybersecurity, and optimize your technology for seamless operations.",
   "ogImage": "/images/wf/67d2e55f447efff6d52577b6_Lucca-Veterinary-Data-Security---OG.png",
   "pageId": "67db22c32cd2c49c282ac173",
-  "bodyScript": "document.addEventListener(\"DOMContentLoaded\", function() {\n    var form = document.getElementById('maintainingdigitalprivacyform'); // Select your form by ID\n\n    form.addEventListener('submit', function(event) {\n        event.preventDefault(); // Prevent default form submission\n\n        // Open the Google Drive link in a new tab\n        window.open(\"https://drive.google.com/uc?export=download&id=15_bc1z_LhqcFRxRr8sGPlPU9zKwO0afu\", '_blank');\n\n        // Optionally, you can submit the form if needed or show the success message\n        // form.submit(); // Uncomment this line if you want to submit the form after redirect\n    });\n});",
   "file": "ebook__8-ways-to-maintain-digital-privacy.html"
  },
  "/ebook/optimizing-it-infrastructure": {
@@ -160,7 +158,6 @@
   "ogDescription": "Optimize your veterinary practice’s IT infrastructure with expert solutions from LUCCA Veterinary Data Security. Enhance efficiency, strengthen cybersecurity, and ensure seamless operations with tailored IT support designed for veterinary clinics.",
   "ogImage": "/images/wf/67d2e55f447efff6d52577b6_Lucca-Veterinary-Data-Security---OG.png",
   "pageId": "67db25e41c2987904a381637",
-  "bodyScript": "document.addEventListener(\"DOMContentLoaded\", function() {\n    var form = document.getElementById('maintainingdigitalprivacyform'); // Select your form by ID\n\n    form.addEventListener('submit', function(event) {\n        event.preventDefault(); // Prevent default form submission\n\n        // Open the Google Drive link in a new tab\n        window.open(\"https://drive.google.com/uc?export=download&id=15_bc1z_LhqcFRxRr8sGPlPU9zKwO0afu\", '_blank');\n\n        // Optionally, you can submit the form if needed or show the success message\n        // form.submit(); // Uncomment this line if you want to submit the form after redirect\n    });\n});",
   "file": "ebook__optimizing-it-infrastructure.html"
  },
  "/integrity": {
@@ -190,6 +187,15 @@
   "pageId": "67d340680b2624408572f2f4",
   "file": "lucca-data-vault.html"
  },
+ "/our-team/ashley-perez": {
+  "title": "",
+  "description": "",
+  "ogTitle": "",
+  "ogDescription": "",
+  "ogImage": "",
+  "pageId": "67ceec20b6aee9a1276ee93d",
+  "file": "our-team__ashley-perez.html"
+ },
  "/our-team/clint-latham-j-d": {
   "title": "Clint Latham, J.D. | Founder & Veterinary IT Expert | LUCCA Veterinary Data Security",
   "description": "Meet Clint Latham, founder of LUCCA Veterinary Data Security. An international speaker and author on veterinary IT and cybersecurity, he empowers veterinary professionals with secure, cost-effective technology solutions.",
@@ -198,15 +204,6 @@
   "ogImage": "",
   "pageId": "67ceec20b6aee9a1276ee93d",
   "file": "our-team__clint-latham-j-d.html"
- },
- "/our-team/keelan-bell": {
-  "title": "Keelan Bell | IT Specialist & Animal Advocate | LUCCA Veterinary Data Security",
-  "description": "Meet Keelan, an IT specialist at LUCCA Veterinary Data Security. With a global perspective, a passion for technology, and a deep love for animals, he delivers innovative IT solutions to support veterinary practices.",
-  "ogTitle": "Keelan Bell | IT Specialist & Animal Advocate | LUCCA Veterinary Data Security",
-  "ogDescription": "Meet Keelan, an IT specialist at LUCCA Veterinary Data Security. With a global perspective, a passion for technology, and a deep love for animals, he delivers innovative IT solutions to support veterinary practices.",
-  "ogImage": "",
-  "pageId": "67ceec20b6aee9a1276ee93d",
-  "file": "our-team__keelan-bell.html"
  },
  "/our-team/logan-kroll-gunter": {
   "title": "Logan Kroll-Gunter | Veterinary IT Solutions Specialist | LUCCA Veterinary Data Security",
@@ -234,6 +231,15 @@
   "ogImage": "",
   "pageId": "67ceec20b6aee9a1276ee93d",
   "file": "our-team__tanner-davis.html"
+ },
+ "/our-team/taylor-brown": {
+  "title": "",
+  "description": "",
+  "ogTitle": "",
+  "ogDescription": "",
+  "ogImage": "",
+  "pageId": "67ceec20b6aee9a1276ee93d",
+  "file": "our-team__taylor-brown.html"
  },
  "/services/cloud-local-practice-management-issues": {
   "title": "Veterinary IT Solutions for Cloud & Local Practice Management | Lucca Vet",
