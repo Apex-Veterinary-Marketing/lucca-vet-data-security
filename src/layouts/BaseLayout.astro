@@ -9,7 +9,6 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import WebflowInteractions from "../components/WebflowInteractions.astro";
 import WebflowIx2 from "../components/WebflowIx2.astro";
-import AccessibilityWidget from "../components/AccessibilityWidget.astro";
 import MotionLayer from "../components/MotionLayer.astro";
 import { getSiteSchemaNodes, buildBreadcrumb, normalizeIds } from "../lib/schema/organization";
 import { getImage } from "astro:assets";
@@ -184,7 +183,7 @@ const graph = normalizeIds(
     <WebflowInteractions />
     {wfPageId && <WebflowIx2 />}
     {bodyScript && <script is:inline set:html={bodyScript} />}
-    <AccessibilityWidget />
+    {/* No accessibility (UserWay) widget: the live site has none (user 2026-12-02). */}
 
     <style is:global>
       /* Lucca: page typography, spacing and images come from styles/site.css (the ported Webflow

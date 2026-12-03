@@ -75,6 +75,10 @@ h2.page-intro-text { margin: 0; font-size: 52px; font-weight: 600; line-height: 
 .primary-button-block:hover .button-icon.left { transform: scale(1); background-color: var(--cta); }
 .primary-button-block:hover .button-icon.right { transform: scale(0.5); transition-timing-function: var(--ix-ease-swift); }
 .primary-button-block:hover .primary-button-link { background-color: var(--cta); }
+/* Text stays white on hover (user 2026-12-02 — deliberate deviation from live): Webflow's global `a:hover { color:
+   var(--cta) }` turned the label gold on the gold hover background, so it vanished. */
+.primary-button-link:hover,
+.primary-button-block:hover .primary-button-link { color: var(--white); }
 
 /* ---- Outline button (IX2 "Outline Button Hover In/Out", "… V2" on the hero) ---- */
 .outline-button-link .outline-button-icon,
