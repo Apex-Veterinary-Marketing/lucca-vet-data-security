@@ -1,0 +1,46 @@
+# Permanent (301) redirects, served by Cloudflare Workers static assets before any page.
+# Generated 2026-12-03 from the Webflow site's 301 redirects (Site settings > Publishing) and the
+# Astro `redirects` in astro.config.mjs (which on their own only build meta-refresh pages).
+# Each old path is listed with and without the trailing slash.
+/it-services/computer-replacements /services/computer-replacements/ 301
+/it-services/computer-replacements/ /services/computer-replacements/ 301
+/it-services/x-ray /services/x-ray/ 301
+/it-services/x-ray/ /services/x-ray/ 301
+/it-services/dental-x-ray /services/dental-x-ray/ 301
+/it-services/dental-x-ray/ /services/dental-x-ray/ 301
+/it-services/file-sharing /services/file-sharing/ 301
+/it-services/file-sharing/ /services/file-sharing/ 301
+/it-services/social-media-security-and-recovery /services/social-media-security-and-recovery/ 301
+/it-services/social-media-security-and-recovery/ /services/social-media-security-and-recovery/ 301
+/it-services/team-chats /services/team-chats/ 301
+/it-services/team-chats/ /services/team-chats/ 301
+/it-services/network-hardware /services/network-hardware/ 301
+/it-services/network-hardware/ /services/network-hardware/ 301
+/cyber-news /blog/ 301
+/cyber-news/ /blog/ 301
+/it-services/email-support /services/email-support/ 301
+/it-services/email-support/ /services/email-support/ 301
+/it-services/fixing-printing-issues /services/fixing-printing-issues/ 301
+/it-services/fixing-printing-issues/ /services/fixing-printing-issues/ 301
+/it-services/server-replacement /services/server-replacement/ 301
+/it-services/server-replacement/ /services/server-replacement/ 301
+/it-services/internet-service-providers /services/internet-service-providers/ 301
+/it-services/internet-service-providers/ /services/internet-service-providers/ 301
+/it-services/cloud-local-practice-management-issues /services/cloud-local-practice-management-issues/ 301
+/it-services/cloud-local-practice-management-issues/ /services/cloud-local-practice-management-issues/ 301
+/free-ebooks /ebooks/ 301
+/free-ebooks/ /ebooks/ 301
+/ebook /ebook/5-steps-to-protect-your-practice/ 301
+/ebook/ /ebook/5-steps-to-protect-your-practice/ 301
+/lucca-veterinary-data-security-enhances-it-infrastructure-and-security-at-pleasant-plains-animal-hospital /case-study/lucca-veterinary-data-security-enhances-it-infrastructure-and-security-at-pleasant-plains-animal-hospital/ 301
+/lucca-veterinary-data-security-enhances-it-infrastructure-and-security-at-pleasant-plains-animal-hospital/ /case-study/lucca-veterinary-data-security-enhances-it-infrastructure-and-security-at-pleasant-plains-animal-hospital/ 301
+/how-it-and-cybersecurity-became-part-of-central-veterinary-services-transition-to-lean-management /case-study/how-it-and-cybersecurity-became-part-of-central-veterinary-services-transition-to-lean-management/ 301
+/how-it-and-cybersecurity-became-part-of-central-veterinary-services-transition-to-lean-management/ /case-study/how-it-and-cybersecurity-became-part-of-central-veterinary-services-transition-to-lean-management/ 301
+/veterinary-information-technology-fundamentals-catalog /ce-accredited-course/ 301
+/veterinary-information-technology-fundamentals-catalog/ /ce-accredited-course/ 301
+/about /about-us/ 301
+/about/ /about-us/ 301
+/optimizing-technology-ebook /ebook/optimizing-it-infrastructure/ 301
+/optimizing-technology-ebook/ /ebook/optimizing-it-infrastructure/ 301
+/you /your-cyber-security-mindset/ 301
+/you/ /your-cyber-security-mindset/ 301

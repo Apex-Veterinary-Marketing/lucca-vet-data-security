@@ -15,6 +15,8 @@
 
 export interface SiteInfo {
   practiceName: string;
+  // Fallback meta description for pages that have none of their own (else a generic clinic line).
+  defaultDescription?: string;
   // The number SHOWN everywhere. Every tel: link dials callTrackingNumber when
   // set, else this — always build links with phoneHref() from
   // src/lib/utils/phone.ts, never by hand (check:links enforces one number).
@@ -82,6 +84,10 @@ export interface SiteInfo {
 // (only the Google Maps listing in Grand Junction, CO), so none is set here.
 export const siteInfo: SiteInfo = {
   practiceName: "Lucca Veterinary Data Security",
+  // QA 2026-12-03: the generic fallback said "compassionate veterinary care"; Lucca is an IT/security
+  // company. Same copy as the home page description.
+  defaultDescription:
+    "Protect your veterinary clinic with expert IT support and data security. LUCCA helps animal hospitals stay compliant, secure, and efficient—book a free call today.",
   phoneNumber: "(720) 316-8344",
   email: "support@lucca.vet",
   addressLocality: "Grand Junction",

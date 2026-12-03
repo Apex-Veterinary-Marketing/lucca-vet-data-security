@@ -223,3 +223,12 @@ p.our-team-detail:first-of-type { margin-top: 8px; }
 
 /* Idea 8: blog byline */
 .ix-byline { margin-bottom: 6px; }
+
+/* QA 2026-12-03: one H1 per page. The Privacy Policy heading on /terms-of-use was a bare h1 in
+   rich text; it is now an h2 with the h1 sizes (h1 and h2 otherwise share the same rules). */
+h2.qa-h1-size { font-size: 52px; }
+@media screen and (min-width: 1280px) { h2.qa-h1-size { font-size: 62px; } }
+@media screen and (min-width: 1440px) { h2.qa-h1-size { font-size: 76px; } }
+@media screen and (max-width: 991px) { h2.qa-h1-size { font-size: 44px; } }
+@media screen and (max-width: 767px) { h2.qa-h1-size { font-size: 38px; } }
+@media screen and (max-width: 479px) { h2.qa-h1-size { font-size: 32px; } }
