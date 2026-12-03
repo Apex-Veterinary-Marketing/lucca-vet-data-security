@@ -11,7 +11,7 @@ import { prepare } from "../../lib/webflow";
 import { postTemplate, postPageId, thumbUrl, fillImg } from "../../lib/webflowBlog";
 
 export async function getStaticPaths() {
-  const posts = await getAllPosts();
+  const posts = await getAllPosts({ includeUnlisted: true });
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 

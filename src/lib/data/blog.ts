@@ -19,8 +19,10 @@ export function isPublished(post: CollectionEntry<"blog">, now = new Date()) {
   return !post.data.draft && post.data.pubDate.getTime() <= now.getTime();
 }
 
-export async function getAllPosts() {
-  const posts = await getCollection("blog", (post) => showScheduled || isPublished(post));
+// includeUnlisted: Webflow CMS drafts the live site still serves at their URL (webflowUnlisted) get a page but stay
+// out of the /blog list, like on live.
+export async function getAllPosts({ includeUnlisted = false } = {}) {
+  const posts = await getCollection("blog", (post) => (showScheduled || isPublished(post)) && (includeUnlisted || !post.data.webflowUnlisted));
   // Imported Webflow posts sort by their Created On time, as on the old site; newer posts by pubDate.
   const key = (p: CollectionEntry<"blog">) => (p.data.webflowCreatedOn ? Date.parse(p.data.webflowCreatedOn) : p.data.pubDate.valueOf());
   return posts.sort((a, b) => key(b) - key(a));
@@ -44,7 +46,7 @@ export async function getPublishingSchedule() {
 // come back automatically on the first build after its pubDate — so content
 // can link ahead to a scheduled post without shipping a broken link.
 export async function unlinkScheduledArticles(html: string) {
-  const live = new Set((await getAllPosts()).map((p) => p.id));
+  const live = new Set((await getAllPosts({ includeUnlisted: true })).map((p) => p.id));
   const base = BLOG_BASE.replace(/[/.]/g, "\\$&");
   const link = new RegExp(`<a href="${base}/([a-z0-9-]+)/?"[^>]*>([\\s\\S]*?)</a>`, "g");
   return html.replace(link, (match, slug, text) => (live.has(slug) ? match : text));

@@ -115,6 +115,7 @@ const blog = defineCollection({
       webflowCreatedOn: z.string().optional(), // Webflow item "Created On" (imported posts only; sort key, as on the old site)
       webflowLastPublished: z.string().optional(), // Webflow item "Last Published" (imported posts only)
       webflowNoHeroImage: z.boolean().optional(), // Lucca: the live post had no "Blog Details Image" (hero hidden)
+      webflowUnlisted: z.boolean().optional(), // Lucca: a CMS draft the live site still serves — page built, kept out of /blog
       webflowHeroSrcset: z.string().optional(), // Lucca: the live hero's responsive variants (public/images/blog/), for a 0px match
       webflowHeroSizes: z.string().optional(),
     }),
