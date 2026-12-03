@@ -75,11 +75,27 @@
     dd.addEventListener("focusout", (e) => {
       if (!dd.contains(e.relatedTarget as Node)) setOpen(dd, false);
     });
+    // Like the live site on phones/tablets (webflow.js dropdown toggle): the first tap on the label ("About",
+    // "IT Services"…) opens the dropdown, the second tap follows its link. The open state is read at pointerdown,
+    // before a touch's emulated mouseenter can open it (iPad at desktop width).
+    const label = dd.querySelector<HTMLAnchorElement>(".nav-dropdown-toggle > a");
+    let wasOpen = false;
+    label?.addEventListener("pointerdown", () => { wasOpen = dd.classList.contains("w--open"); });
+    label?.addEventListener("click", (e) => {
+      const touch = !desktop.matches || window.matchMedia("(hover: none)").matches;
+      if (!touch || wasOpen) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dropdowns.forEach((other) => other !== dd && setOpen(other, false));
+      setOpen(dd, true);
+      wasOpen = true;
+    });
   }
   // inner flyouts (Network Hardware, Dental X-Ray) on touch: first tap opens, second follows the link
   document.querySelectorAll<HTMLElement>(".inner-dropdown").forEach((inner) => {
     inner.querySelector(".link-block-inner-dropdown")?.addEventListener("click", (e) => {
-      if (desktop.matches || inner.classList.contains("w--open")) return;
+      const touch = !desktop.matches || window.matchMedia("(hover: none)").matches;
+      if (!touch || inner.classList.contains("w--open")) return;
       e.preventDefault();
       inner.classList.add("w--open");
     });

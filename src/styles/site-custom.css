@@ -48,11 +48,13 @@ h2.page-intro-text { margin: 0; font-size: 52px; font-weight: 600; line-height: 
 @keyframes ix-dropdown-out { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.5); } }
 
 /* dropdown links (IX2 "Nav Dropdown Link Hover In/Out", incl. the inner flyouts) */
-.nav-dropdown-link,
+/* (the inner flyout's wrapper also has .nav-dropdown-link: only its text + chevron move, like a-87 on live —
+   moving the wrapper too doubled the shift and pushed the flyout 20px off the white box) */
+.nav-dropdown-link:not(.inner-dropdown),
 .link-block-inner-dropdown .text-block,
 .link-block-inner-dropdown .icon-2 { transition: transform var(--ix-dur-500) ease; }
 .dropdown-border-line { transition: opacity var(--ix-dur-500) ease; }
-.nav-dropdown-link-block:hover .nav-dropdown-link,
+.nav-dropdown-link-block:hover .nav-dropdown-link:not(.inner-dropdown),
 .nav-dropdown-link-block.dropdown:hover .text-block,
 .nav-dropdown-link-block.dropdown:hover .icon-2 { transform: translateX(20px); }
 .nav-dropdown-link-block:hover .dropdown-border-line { opacity: 1; }
