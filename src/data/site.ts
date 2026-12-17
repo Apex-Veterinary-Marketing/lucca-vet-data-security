@@ -104,6 +104,6 @@ export const siteInfo: SiteInfo = {
   googleRating: 4.8, // the live reviews badge's fallback text ("4.8 ★★★★★")
   googleWidgetId: "ChIJET1WNfsdR4cRFJE9d33SCo0", // agency reviews widget (vetmarketing.googlewidget.com)
   gtmId: "GTM-K8FZ37DP",
-  url: "https://www.lucca.vet",
+  url: "https://lucca.vet",
   logoColor: "/images/site/lucca-logo.png",
 };
